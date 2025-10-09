@@ -2,14 +2,24 @@ import { create } from "zustand";
 import { shallow } from "zustand/shallow";
 import { persist, devtools } from "zustand/middleware";
 
-interface ProductsState {
-  products: any[];
-  ids: any[];
-  productsData: any;
-  setIds: (ids: any[]) => void;
-  setProductsData: (productsData: any) => void;
-  setProducts: (products: any[]) => void;
+interface Product {
+  id: string | number;
+  [key: string]: unknown;
 }
+
+interface ProductsData {
+  [key: string]: Product;
+}
+
+interface ProductsState {
+  products: Product[];
+  ids: (string | number)[];
+  productsData: ProductsData;
+  setIds: (ids: (string | number)[]) => void;
+  setProductsData: (products: Product[]) => void;
+  setProducts: (products: Product[]) => void;
+}
+
 
 const useProductsStore = create<ProductsState>()(
   devtools(
@@ -18,9 +28,20 @@ const useProductsStore = create<ProductsState>()(
         products: [],
         ids: [],
         productsData: {},
-        setProducts: (products: any[]) => set({ products }),
-        setIds: (ids: any[]) => set({ ids }),
-        setProductsData: (productsData: any) => set({ productsData }),
+        setProducts: (products: Product[]) => set({ products }),
+        setProductsData: (products: Product[]) => {
+          const ids: (string | number)[] = [];
+          const productsData: ProductsData = {};
+          products.forEach((product: Product) => {
+            ids.push(product.id);
+            productsData[product.id] = {
+              ...product,
+              userId: product.id
+            };
+          });
+          set({ productsData, ids });
+        },
+        setIds: (ids: (string | number)[]) => set({ ids }),
       }),
       {
         name: "products",

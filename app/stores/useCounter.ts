@@ -79,3 +79,6 @@ const useCounterStore = create<CounterState>()(
 // store.subscribe(console.log);
 // (store.getState() as { inc: () => void }).inc();
 export default useCounterStore;
+
+
+

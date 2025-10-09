@@ -21,7 +21,9 @@ import {
 } from "react-virtualized";
 import LazyImage from "../components/LazyImage";
 import { useProducts } from "~/hooks/useProducts";
+import { useUsers } from "~/hooks/useUsers";
 import useProductsStore from "~/stores/useProductsStore";
+import useUsersStore from "~/stores/useUsers";
 
 // const initialState = {
 //   count: 0,
@@ -39,36 +41,29 @@ const List = () => {
   
   // Fetch products data using useInfiniteQuery
   const { 
-    data: productsData, 
+    data: productsList, 
     error: productsError, 
     isLoading: productsLoading,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage
   } = useProducts(20)
-  const { products, setProducts } = useProductsStore();
+  const { products, ids, productsData, setProductsData } = useProductsStore();
 
   // Fetch users data using useQuery
   const { 
-    data: usersData, 
+    data: usersList, 
     error: usersError, 
     isLoading: usersLoading 
-  } = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      const response = await fetch("https://dummyjson.com/users?limit=200");
-      if (!response.ok) {
-        throw new Error('Failed to fetch users');
-      }
-      return response.json();
-    },
-  });
+  } = useUsers()
+
+  const { usersData, setUsersData } = useUsersStore();
 
   const list = useMemo(() => 
-    productsData?.pages.flatMap((page) => page.products) || [], 
-    [productsData]
+    productsList?.pages.flatMap((page) => page.products) || [], 
+    [productsList]
   );
-  const users = usersData?.users || [];
+  const users = useMemo(() => usersList?.users || [], [usersList]);
 
   // setProducts(list);
   // const [filtered, setFiltered] = useState(list);
@@ -93,8 +88,6 @@ const List = () => {
       const results = list.filter((item: any) =>
         item.description.toLowerCase().includes(value.toLowerCase())
       );
-      // setProducts(results);
-      // setFiltered(results);
     });
   };
 
@@ -108,9 +101,16 @@ const List = () => {
   // Update filtered list when products data changes
   useEffect(() => {
     if (list.length > 0) {
-      setProducts(list);
+      setProductsData(list);
     }
   }, [list.length]);
+
+  useEffect(() => {
+    if (users.length > 0) {
+      setUsersData(users);
+    }
+  }, [usersData?.users]);
+
   const handleFetchList = () => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
@@ -159,7 +159,7 @@ const List = () => {
       <InfiniteLoader
         isRowLoaded={isRowLoaded}
         loadMoreRows={loadMoreRows}
-        rowCount={hasNextPage ? products.length + 1 : products.length}
+        rowCount={hasNextPage ? ids.length + 1 : ids.length}
         minimumBatchSize={1}
         threshold={1}
       >
@@ -174,13 +174,14 @@ const List = () => {
                   height={height}
                   scrollTop={scrollTop}
                   isScrolling={isScrolling}
-                  rowCount={products.length}
+                  rowCount={ids.length}
                   rowHeight={cache.rowHeight}
                   deferredMeasurementCache={cache}
                   overscanRowCount={1}
                   onRowsRendered={onRowsRendered}
                   rowRenderer={({ index, key, style, parent }) => {
-                    const item = products[index];
+                    const id = ids[index];
+                    const item = productsData[id];
                     return (
                       <CellMeasurer
                         key={key}
@@ -195,7 +196,7 @@ const List = () => {
                               <Item
                                 item={products[index]}
                                 itemRef={setItemRef(index)}
-                                user={users[index]}
+                                user={usersData[item.userId as string]}
                                 measure={measure}
                               />
                             ) : (
