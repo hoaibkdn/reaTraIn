@@ -22,8 +22,7 @@ import {
 import LazyImage from "../components/LazyImage";
 import { useProducts } from "~/hooks/useProducts";
 import { useUsers } from "~/hooks/useUsers";
-import useProductsStore from "~/stores/useProductsStore";
-import useUsersStore from "~/stores/useUsers";
+import { useProducts as useProductsFromStore, useUsers as useUsersFromStore } from "~/stores/useAppStore";
 
 // const initialState = {
 //   count: 0,
@@ -48,7 +47,7 @@ const List = () => {
     hasNextPage,
     fetchNextPage
   } = useProducts(20)
-  const { products, ids, productsData, setProductsData } = useProductsStore();
+  const { products, productIds, productsData, setProductsData } = useProductsFromStore();
 
   // Fetch users data using useQuery
   const { 
@@ -57,7 +56,7 @@ const List = () => {
     isLoading: usersLoading 
   } = useUsers()
 
-  const { usersData, setUsersData } = useUsersStore();
+  const { usersData, setUsersData } = useUsersFromStore();
 
   const list = useMemo(() => 
     productsList?.pages.flatMap((page) => page.products) || [], 
@@ -103,13 +102,13 @@ const List = () => {
     if (list.length > 0) {
       setProductsData(list);
     }
-  }, [list.length]);
+  }, [list.length, setProductsData]);
 
   useEffect(() => {
     if (users.length > 0) {
       setUsersData(users);
     }
-  }, [usersData?.users]);
+  }, [users.length, setUsersData]);
 
   const handleFetchList = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -159,7 +158,7 @@ const List = () => {
       <InfiniteLoader
         isRowLoaded={isRowLoaded}
         loadMoreRows={loadMoreRows}
-        rowCount={hasNextPage ? ids.length + 1 : ids.length}
+        rowCount={hasNextPage ? productIds.length + 1 : productIds.length}
         minimumBatchSize={1}
         threshold={1}
       >
@@ -174,13 +173,13 @@ const List = () => {
                   height={height}
                   scrollTop={scrollTop}
                   isScrolling={isScrolling}
-                  rowCount={ids.length}
+                  rowCount={productIds.length}
                   rowHeight={cache.rowHeight}
                   deferredMeasurementCache={cache}
                   overscanRowCount={1}
                   onRowsRendered={onRowsRendered}
                   rowRenderer={({ index, key, style, parent }) => {
-                    const id = ids[index];
+                    const id = productIds[index];
                     const item = productsData[id];
                     return (
                       <CellMeasurer
