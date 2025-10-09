@@ -65,10 +65,10 @@ let localStoragePersister: any = null;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const dehydratedState = dehydrate(queryClient);
-  useEffect(() => {
-    const unsubscribe = subscribeProducts(queryClient)
-    return () => unsubscribe?.()
-  }, [])
+  // useEffect(() => {
+  //   const unsubscribe = subscribeProducts(queryClient)
+  //   return () => unsubscribe?.()
+  // }, [])
   return (
     <html lang="en">
       <head>

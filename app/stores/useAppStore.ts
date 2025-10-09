@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { shallow } from "zustand/shallow";
-import { persist, devtools } from "zustand/middleware";
-import type { StateCreator } from "zustand";
+import { persist, devtools, combine } from "zustand/middleware";
+// import type { StateCreator } from "zustand";
 
 // Base interfaces
 interface User {
@@ -44,8 +44,8 @@ interface ProductsSlice {
 // Combined store type
 type AppStore = UsersSlice & ProductsSlice;
 
-// Slice creators
-const createUsersSlice: StateCreator<AppStore, [], [], UsersSlice> = (set) => ({
+// Slice creators for combine
+const createUsersSlice = (set: any): UsersSlice => ({
   users: [],
   userIds: [],
   usersData: {},
@@ -62,7 +62,7 @@ const createUsersSlice: StateCreator<AppStore, [], [], UsersSlice> = (set) => ({
   setUserIds: (ids: string[]) => set({ userIds: ids }),
 });
 
-const createProductsSlice: StateCreator<AppStore, [], [], ProductsSlice> = (set) => ({
+const createProductsSlice = (set: any): ProductsSlice => ({
   products: [],
   productIds: [],
   productsData: {},
@@ -74,7 +74,7 @@ const createProductsSlice: StateCreator<AppStore, [], [], ProductsSlice> = (set)
       productIds.push(product.id);
       productsData[product.id] = {
         ...product,
-        userId: product.id
+        userId: product.id,
       };
     });
     set({ productsData, productIds });
@@ -82,17 +82,17 @@ const createProductsSlice: StateCreator<AppStore, [], [], ProductsSlice> = (set)
   setProductIds: (ids: (string | number)[]) => set({ productIds: ids }),
 });
 
-// Combined store
+// Combined store using combine middleware
 const useAppStore = create<AppStore>()(
   devtools(
     persist(
-      (...args) => ({
-        ...createUsersSlice(...args),
-        ...createProductsSlice(...args),
+      (set, get) => ({
+        ...createUsersSlice(set),
+        ...createProductsSlice(set),
       }),
       {
         name: "app-store",
-        partialize: (state) => ({
+        partialize: (state: any) => ({
           users: state.users,
           products: state.products,
         }),
@@ -105,20 +105,38 @@ export default useAppStore;
 export { shallow };
 
 // Selector hooks for better performance
-export const useUsers = () => useAppStore((state) => ({
-  users: state.users,
-  userIds: state.userIds,
-  usersData: state.usersData,
-  setUsers: state.setUsers,
-  setUsersData: state.setUsersData,
-  setUserIds: state.setUserIds,
-}));
+export const useUsers = () => {
+  const users = useAppStore((state) => state.users);
+  const userIds = useAppStore((state) => state.userIds);
+  const usersData = useAppStore((state) => state.usersData);
+  const setUsers = useAppStore((state) => state.setUsers);
+  const setUsersData = useAppStore((state) => state.setUsersData);
+  const setUserIds = useAppStore((state) => state.setUserIds);
 
-export const useProducts = () => useAppStore((state) => ({
-  products: state.products,
-  productIds: state.productIds,
-  productsData: state.productsData,
-  setProducts: state.setProducts,
-  setProductsData: state.setProductsData,
-  setProductIds: state.setProductIds,
-}));
+  return {
+    users,
+    userIds,
+    usersData,
+    setUsers,
+    setUsersData,
+    setUserIds,
+  };
+};
+
+export const useProducts = () => {
+  const products = useAppStore((state) => state.products);
+  const productIds = useAppStore((state) => state.productIds);
+  const productsData = useAppStore((state) => state.productsData);
+  const setProducts = useAppStore((state) => state.setProducts);
+  const setProductsData = useAppStore((state) => state.setProductsData);
+  const setProductIds = useAppStore((state) => state.setProductIds);
+
+  return {
+    products,
+    productIds,
+    productsData,
+    setProducts,
+    setProductsData,
+    setProductIds,
+  };
+};

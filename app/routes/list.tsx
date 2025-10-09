@@ -48,6 +48,10 @@ const List = () => {
     fetchNextPage
   } = useProducts(20)
   const { products, productIds, productsData, setProductsData } = useProductsFromStore();
+  console.log("products ", products);
+  console.log("productIds ", productIds);
+  console.log("productsData ", productsData);
+  console.log("setProductsData ", setProductsData);
 
   // Fetch users data using useQuery
   const { 
@@ -56,19 +60,27 @@ const List = () => {
     isLoading: usersLoading 
   } = useUsers()
 
-  const { usersData, setUsersData } = useUsersFromStore();
+  console.log("usersList ", usersList);
+  console.log("usersError ", usersError);
+  console.log("usersLoading ", usersLoading);
+
+
+  const { usersData = {}, setUsersData } = useUsersFromStore();
+  console.log("usersData ", usersData);
+  console.log("setUsersData ", setUsersData);
 
   const list = useMemo(() => 
     productsList?.pages.flatMap((page) => page.products) || [], 
     [productsList]
   );
   const users = useMemo(() => usersList?.users || [], [usersList]);
+  console.log("users ", users);
 
   // setProducts(list);
   // const [filtered, setFiltered] = useState(list);
   // const deferredQuery = useDeferredValue(query);
   // const isRowLoaded = useCallback(({ index }: { index: number }) => !!filtered[index], [filtered]);
-  const isRowLoaded = useCallback(({ index }: { index: number }) => !!products[index], [products]);
+  const isRowLoaded = useCallback(({ index }: { index: number }) => !!productIds[index], [productIds]);
 
   const loadMoreRows = useCallback(async () => {
     if (!hasNextPage || isFetchingNextPage) return Promise.resolve();
@@ -99,16 +111,18 @@ const List = () => {
 
   // Update filtered list when products data changes
   useEffect(() => {
-    if (list.length > 0) {
+    
+    if (list.length > 0 && list.length !== products.length) {
       setProductsData(list);
     }
-  }, [list.length, setProductsData]);
+  }, [list.length, products.length]); // Added products.length to prevent unnecessary updates
 
   useEffect(() => {
-    if (users.length > 0) {
+    if (users.length > 0 && users.length !== Object.keys(usersData).length) {
+      console.log('Setting users data:', users);
       setUsersData(users);
     }
-  }, [users.length, setUsersData]);
+  }, [users.length]); // Removed usersData from deps to prevent infinite loop
 
   const handleFetchList = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -193,9 +207,9 @@ const List = () => {
                           <div key={key} style={style}>
                             {item ? (
                               <Item
-                                item={products[index]}
+                                item={item}
                                 itemRef={setItemRef(index)}
-                                user={usersData[item.userId as string]}
+                                user={item && usersData[item.userId as string]}
                                 measure={measure}
                               />
                             ) : (
