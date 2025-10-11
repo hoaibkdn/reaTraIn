@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { shallow } from "zustand/shallow";
-import { persist, devtools } from "zustand/middleware";
+import { persist, devtools, subscribeWithSelector } from "zustand/middleware";
 
 interface Product {
   id: string | number;
@@ -20,11 +20,10 @@ interface ProductsState {
   setProducts: (products: Product[]) => void;
 }
 
-
 const useProductsStore = create<ProductsState>()(
   devtools(
     persist(
-      (set) => ({
+      subscribeWithSelector((set) => ({
         products: [],
         ids: [],
         productsData: {},
@@ -36,13 +35,13 @@ const useProductsStore = create<ProductsState>()(
             ids.push(product.id);
             productsData[product.id] = {
               ...product,
-              userId: product.id
+              userId: product.id,
             };
           });
           set({ productsData, ids });
         },
         setIds: (ids: (string | number)[]) => set({ ids }),
-      }),
+      })),
       {
         name: "products",
         partialize: (state) => ({
@@ -55,3 +54,4 @@ const useProductsStore = create<ProductsState>()(
 
 export default useProductsStore;
 export { shallow };
+
