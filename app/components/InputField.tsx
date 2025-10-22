@@ -11,7 +11,6 @@ function InputField({
   const { field, fieldState } = useController({
     name,
     control,
-    rules: { required: "Email is required" },
     defaultValue: "",
   });
 
