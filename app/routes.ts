@@ -13,18 +13,8 @@ export default [
     route("payment", "routes/forms/payment.tsx"),
     route("userForm", "routes/forms/userForm.tsx"),
     route("zod/:id", "routes/forms/zodForm.tsx"),
+    route("nestedForm", "routes/forms/nestedForm.tsx"),
   ]),
 ] satisfies RouteConfig;
 
 
-// import { route, index } from "@react-router/dev/routes";
-
-// export default [
-//   route("/", "routes/layout.tsx", [
-//     index("routes/home.tsx"),
-//     route("/about", "routes/about.tsx"),
-//     route("/users", "routes/users.tsx", [
-//       route(":id", "routes/user-detail.tsx"),
-//     ]),
-//   ]),
-// ] satisfies RouteConfig;
