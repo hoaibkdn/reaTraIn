@@ -10,6 +10,8 @@ import {
   useTransition,
   useDeferredValue,
   useMemo,
+  Suspense,
+  lazy,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -22,7 +24,18 @@ import {
 import LazyImage from "../components/LazyImage";
 import { useProducts } from "~/hooks/useProducts";
 import { useUsers } from "~/hooks/useUsers";
-import { useProducts as useProductsFromStore, useUsers as useUsersFromStore } from "~/stores/useAppStore";
+import {
+  useProducts as useProductsFromStore,
+  useUsers as useUsersFromStore,
+} from "~/stores/useAppStore";
+// import { debounce } from "lodash";
+// import { DialogExample as LazyDialogExample } from "~/components/DialogExample";
+// Lazy load the DialogExample component
+const LazyDialogExample = lazy(() =>
+  import("~/components/DialogExample").then((module) => ({
+    default: module.DialogExample,
+  }))
+);
 
 // const initialState = {
 //   count: 0,
@@ -37,40 +50,40 @@ const cache = new CellMeasurerCache({
 const List = () => {
   const [query, setQuery] = useState("");
   const [isPending, startTransition] = useTransition();
-  
+
   // Fetch products data using useInfiniteQuery
-  const { 
-    data: productsList, 
-    error: productsError, 
+  const {
+    data: productsList,
+    error: productsError,
     isLoading: productsLoading,
     isFetchingNextPage,
     hasNextPage,
-    fetchNextPage
-  } = useProducts(20)
-  const { products, productIds, productsData, setProductsData } = useProductsFromStore();
+    fetchNextPage,
+  } = useProducts(20);
+  const { products, productIds, productsData, setProductsData } =
+    useProductsFromStore();
   console.log("products ", products);
   console.log("productIds ", productIds);
   console.log("productsData ", productsData);
   console.log("setProductsData ", setProductsData);
 
   // Fetch users data using useQuery
-  const { 
-    data: usersList, 
-    error: usersError, 
-    isLoading: usersLoading 
-  } = useUsers()
+  const {
+    data: usersList,
+    error: usersError,
+    isLoading: usersLoading,
+  } = useUsers();
 
   console.log("usersList ", usersList);
   console.log("usersError ", usersError);
   console.log("usersLoading ", usersLoading);
 
-
   const { usersData = {}, setUsersData } = useUsersFromStore();
   console.log("usersData ", usersData);
   console.log("setUsersData ", setUsersData);
 
-  const list = useMemo(() => 
-    productsList?.pages.flatMap((page) => page.products) || [], 
+  const list = useMemo(
+    () => productsList?.pages.flatMap((page) => page.products) || [],
     [productsList]
   );
   const users = useMemo(() => usersList?.users || [], [usersList]);
@@ -80,11 +93,14 @@ const List = () => {
   // const [filtered, setFiltered] = useState(list);
   // const deferredQuery = useDeferredValue(query);
   // const isRowLoaded = useCallback(({ index }: { index: number }) => !!filtered[index], [filtered]);
-  const isRowLoaded = useCallback(({ index }: { index: number }) => !!productIds[index], [productIds]);
+  const isRowLoaded = useCallback(
+    ({ index }: { index: number }) => !!productIds[index],
+    [productIds]
+  );
 
   const loadMoreRows = useCallback(async () => {
     if (!hasNextPage || isFetchingNextPage) return Promise.resolve();
-    
+
     return fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
@@ -111,7 +127,6 @@ const List = () => {
 
   // Update filtered list when products data changes
   useEffect(() => {
-    
     if (list.length > 0 && list.length !== products.length) {
       setProductsData(list);
     }
@@ -119,7 +134,7 @@ const List = () => {
 
   useEffect(() => {
     if (users.length > 0 && users.length !== Object.keys(usersData).length) {
-      console.log('Setting users data:', users);
+      console.log("Setting users data:", users);
       setUsersData(users);
     }
   }, [users.length]); // Removed usersData from deps to prevent infinite loop
@@ -150,7 +165,11 @@ const List = () => {
 
   // Show error state
   if (productsError || usersError) {
-    return <div>Error loading data: {productsError?.message || usersError?.message}</div>;
+    return (
+      <div>
+        Error loading data: {productsError?.message || usersError?.message}
+      </div>
+    );
   }
 
   return (
@@ -167,7 +186,11 @@ const List = () => {
         onChange={handleChange}
         className="border-2 border-gray-300 p-2 rounded-md"
       />
-      {isFetchingNextPage ? 'Loading...' : hasNextPage ? 'Load more' : 'No more'}
+      {isFetchingNextPage
+        ? "Loading..."
+        : hasNextPage
+          ? "Load more"
+          : "No more"}
       {isPending && <p>Filtering...</p>}
       <InfiniteLoader
         isRowLoaded={isRowLoaded}
@@ -195,6 +218,46 @@ const List = () => {
                   rowRenderer={({ index, key, style, parent }) => {
                     const id = productIds[index];
                     const item = productsData[id];
+                    const middleIndex = Math.floor(productIds.length / 2);
+
+                    // Render lazy-loaded component in the middle of the list
+                    if (index === middleIndex && productIds.length > 0) {
+                      return (
+                        <CellMeasurer
+                          key={key}
+                          cache={cache}
+                          columnIndex={0}
+                          rowIndex={index}
+                          parent={parent}
+                        >
+                          {({ measure }) => (
+                            <div key={key} style={style}>
+                              <div className="flex flex-col items-center justify-center gap-4 border-4 border-blue-500 p-4 rounded-md bg-blue-50 min-h-[200px]">
+                                <h3 className="text-xl font-bold text-blue-700">
+                                  🚀 Lazy Loaded Component (Index {index})
+                                </h3>
+                                <p className="text-sm text-gray-600">
+                                  This component is loaded on-demand using
+                                  React.lazy()
+                                </p>
+                                <Suspense
+                                  fallback={
+                                    <div className="p-4 border-2 border-gray-300 rounded-md">
+                                      <p className="text-sm">
+                                        Loading lazy component...
+                                      </p>
+                                    </div>
+                                  }
+                                >
+                                  <LazyDialogExample />
+                                </Suspense>
+                              </div>
+                            </div>
+                          )}
+                        </CellMeasurer>
+                      );
+                    }
+
                     return (
                       <CellMeasurer
                         key={key}

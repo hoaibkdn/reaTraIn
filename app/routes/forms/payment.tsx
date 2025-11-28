@@ -1,9 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import z from "zod";
+// import { primeNumbers, formatNumber, formatMoney, getCaret, bigArray, fibonacci } from "~/lib/mathUtils";
+import { primeNumbers } from "~/lib/mathUtils";
+import debounce from "lodash/debounce";
 
 const schema = z.discriminatedUnion("paymentType", [
-  z.object({
+  z.object({  
     paymentType: z.literal("card"),
     cardNumber: z.string().regex(/^\d{16}$/, "Must be 16 digits"),
     cvc: z.string().regex(/^\d{3}$/, "Must be 3 digits"),
@@ -12,7 +15,7 @@ const schema = z.discriminatedUnion("paymentType", [
       .regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Must be MM/YY format"),
   }),
   z.object({
-    paymentType: z.literal("paypal"),
+    paymentType: z.literal("paypalX"),
     email: z.string().email("Invalid email address"),
   }),
   z.object({
@@ -25,17 +28,20 @@ const schema = z.discriminatedUnion("paymentType", [
 ]);
 
 z.object({
-    startDate: z.date(),
-    endDate: z.date(),
-  }).superRefine((data, ctx) => {
-    if (data.endDate < data.startDate) {
-      ctx.addIssue({
-        code: 'custom',
-        message: "End date must be after start date",
-        path: ["endDate"],
-      });
-    }
+  startDate: z.date(),
+  endDate: z.date(),
+}).superRefine((data, ctx) => {
+  if (data.endDate < data.startDate) {
+    ctx.addIssue({
+      code: "custom",
+      message: "End date must be after start date",
+      path: ["endDate"],
+    });
+  }
 });
+
+
+
 
 type PaymentFormData = z.infer<typeof schema>;
 
@@ -56,6 +62,8 @@ export default function PaymentForm() {
     resolver: zodResolver(schema),
   });
 
+  const primes = primeNumbers(100000);
+  console.log("primesX ", primes);
   const watchedPaymentType = useWatch({
     control,
     name: "paymentType",
@@ -105,9 +113,9 @@ export default function PaymentForm() {
             <label className="flex items-center">
               <input
                 type="radio"
-                value="paypal"
-                checked={watchedPaymentType === "paypal"}
-                onChange={() => handlePaymentTypeChange("paypal")}
+                value="paypalX"
+                checked={watchedPaymentType === "paypalX"}
+                onChange={() => handlePaymentTypeChange("paypalX")}
                 className="mr-2"
               />
               <span>PayPal</span>
@@ -188,7 +196,7 @@ export default function PaymentForm() {
           </div>
         )}
 
-        {watchedPaymentType === "paypal" && (
+        {watchedPaymentType === "paypalX" && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               PayPal Email

@@ -20,6 +20,7 @@ function InputField({
     <div className="flex flex-col gap-2">
       <label htmlFor={name}>{name}</label>
       <input
+        id={name}
         className="border border-gray-300 rounded-md p-2"
         {...field}
         placeholder={`Enter ${name}`}
@@ -32,34 +33,3 @@ function InputField({
 }
 
 export default InputField;
-
-
-function ControlledExample() {
-  const [name, setName] = useState("Sydexa");
-
-  return (
-    <form>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <p>👋 Hello, {name}</p>
-    </form>
-  );
-}
-
-function UncontrolledExample() {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    console.log("Value:", inputRef.current?.value ?? "");
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <input ref={inputRef} defaultValue="Sydexa" />
-      <button type="submit">Submit</button>
-    </form>
-  );
-}

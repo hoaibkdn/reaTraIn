@@ -16,5 +16,3 @@ export default [
     route("nestedForm", "routes/forms/nestedForm.tsx"),
   ]),
 ] satisfies RouteConfig;
-
-

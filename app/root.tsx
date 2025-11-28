@@ -21,13 +21,15 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { subscribeProducts } from "./hooks/useProducts";
 import { useEffect } from "react";
+import { Toaster } from "~/components/ui/sonner";
 
 import useProductsStore from "./stores/useProductsStore";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.googleapis.com", },
   {
-    rel: "preconnect",
+    rel: "preload",
+    as: "font",
     href: "https://fonts.gstatic.com",
     crossOrigin: "anonymous",
   },
@@ -84,6 +86,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </HydrationBoundary>
           <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>
+        <Toaster />
         <ScrollRestoration />
         <Scripts />
       </body>

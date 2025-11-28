@@ -1,7 +1,12 @@
-import { FormProvider, useForm, useWatch, type Control } from "react-hook-form";
+import { useForm, useWatch, type Control } from "react-hook-form";
 import InputField from "~/components/InputField";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "~/components/ui/button";
+import { toast } from "sonner";
+import { DialogExample } from "~/components/DialogExample";
+import { PopoverExample } from "~/components/PopoverExample";
+import { PopoverEnhancement } from "~/components/PopoverEnhancement";
 
 const schema = z.object({
   email: z.string().email("Invalid email format"),
@@ -48,10 +53,43 @@ function Login() {
           <p className="text-red-500">{errors.password.message}</p>
         )}
 
-        <button className="bg-blue-500 text-white p-2 rounded-md" type="submit">
+        <Button type="submit">Login</Button>
+        <Button asChild className="bg-blue-500 text-white p-2 rounded-md">
+          <a href="/forms">Go</a>
+        </Button>
+
+        <Button
+          onClick={() =>
+            toast.error("ERROR!", {
+              description: "Your changes have been saved.",
+              action: {
+                label: "Undo",
+                onClick: () => console.log("Undo"),
+              },
+              className: "bg-red-500 text-white p-2 rounded-md",
+              style: {
+                backgroundColor: "orange",
+                color: "white",
+                borderRadius: "5px",
+                padding: "10px",
+                fontSize: "16px",
+              },
+            })
+          }
+        >
+          Show Toast
+        </Button>
+        {/* <button className="bg-blue-500 text-white p-2 rounded-md" type="submit">
           Login
-        </button>
+        </button> */}
       </form>
+
+      <div className="flex gap-4 p-4">
+        <DialogExample />
+        <PopoverExample />
+        <PopoverEnhancement />
+      </div>
+
       <LivePreview control={control} />
     </>
   );
@@ -64,73 +102,3 @@ function LivePreview({ control }: { control: Control<any> }) {
 }
 
 export default Login;
-
-// const DateRangeSchema = z
-//   .object({
-//     startDate: z.date(),
-//     endDate: z.date(),
-//   })
-//   .superRefine((data, ctx) => {
-//     if (data.endDate < data.startDate) {
-//       ctx.addIssue({
-//         code: "custom",
-//         message: "End date must be after start date",
-//         path: ["endDate"],
-//       });
-//     }
-
-//     // another condition (example)
-//     if (data.startDate < new Date("2020-01-01")) {
-//       ctx.addIssue({
-//         code: "custom",
-//         message: "Start date must be after 2020",
-//         path: ["startDate"],
-//       });
-//     }
-// });
-
-// const DateRangeSchema = z
-//   .object({
-//     startDate: z.date(),
-//     endDate: z.date(),
-//   })
-//   .refine((data) => data.endDate >= data.startDate, {
-//     message: "End date must be after start date",
-//     path: ["endDate"],
-// });
-
-// const schema = z.object({
-//   user: z.object({
-//     name: z.string().min(2),
-//     address: z.object({
-//       street: z.string(),
-//       city: z.string(),
-//     }),
-//   }),
-// });
-
-// const schema = z.record(
-//   z.string().min(1), // key: string
-//   z.number().min(0)  // value: number
-// );
-
-// schema.parse({ apples: 5, bananas: 10 });
-
-// const schema = z.object({
-//   age: z.coerce.number().int().min(18),
-// });
-
-// const priceSchema = z.string().transform((val) => parseFloat(val.replace("$", "")));
-// priceSchema.parse("$12.99");
-// const schema = z.object({
-//   user: z.object({
-//     name: z.string().min(2),
-//     emails: z.array(
-//       z.string().pipe(z.string().email())
-//     );
-//     address: z.object({
-//       street: z.string(),
-//       city: z.string(),
-//     }),
-//   }),
-// });
